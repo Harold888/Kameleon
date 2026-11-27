@@ -1,0 +1,17 @@
+#Dependencias 
+
+/node_modules
+/vendedor
+
+#Variables de entorno
+.env
+
+#Sistemas operativos
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+#Editores 
+.vscode
+.idea
+!.vscode/extensions.json
