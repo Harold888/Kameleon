@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AuthController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\V1\ProjectController;
+use App\Http\Controllers\Api\V1\TaskController;
+use App\Http\Controllers\Api\V1\CommentController;
+use App\Http\Controllers\Api\V1\TaskActivityController;
 
 Route::prefix('v1')->group(function (): void {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -15,5 +18,10 @@ Route::prefix('v1')->group(function (): void {
         Route::post('auth/logout', [AuthController::class, 'logout']);
         Route::apiResource('projects', ProjectController::class)->only(['index', 'show']);
         Route::apiResource('projects', ProjectController::class)->except(['index', 'show'])->middleware('role:admin');
+        Route::apiResource('tasks', TaskController::class);
+        Route::patch('tasks/{task}/status', [TaskController::class, 'changeStatus']);
+        Route::get('tasks/{task}/comments', [CommentController::class, 'index']);
+        Route::post('tasks/{task}/comments', [CommentController::class, 'store']);
+        Route::get('tasks/{task}/activities', TaskActivityController::class);
     });
 });

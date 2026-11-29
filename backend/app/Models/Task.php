@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
 
 class Task extends Model
 {
@@ -37,6 +38,17 @@ class Task extends Model
             'due_date' => 'date',
             'completed_at' => 'datetime',
         ];
+    }
+
+    /**
+    * @param Builder<Task> $query
+    * @return Builder<Task>
+    */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->isAdmin()
+            ? $query
+            : $query->where('assigned_to', $user->id);
     }
 
     /** @return BelongsTo<Project, $this> */
