@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\CommentController;
 use App\Http\Controllers\Api\V1\TaskActivityController;
+use App\Http\Controllers\Api\V1\DashboardController;
 
 Route::prefix('v1')->group(function (): void {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
@@ -23,5 +24,6 @@ Route::prefix('v1')->group(function (): void {
         Route::get('tasks/{task}/comments', [CommentController::class, 'index']);
         Route::post('tasks/{task}/comments', [CommentController::class, 'store']);
         Route::get('tasks/{task}/activities', TaskActivityController::class);
+        Route::get('dashboard', DashboardController::class);
     });
 });
