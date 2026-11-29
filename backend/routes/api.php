@@ -17,5 +17,6 @@ Route::prefix('v1')->group(function (): void {
         Route::apiResource('projects', ProjectController::class)->only(['index', 'show']);
         Route::apiResource('projects', ProjectController::class)->except(['index', 'show'])->middleware('role:admin');
         Route::apiResource('tasks', TaskController::class);
+        Route::patch('tasks/{task}/status', [TaskController::class, 'changeStatus']);
     });
 });
