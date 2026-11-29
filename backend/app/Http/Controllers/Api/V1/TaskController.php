@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Actions\Tasks\ChangeTaskStatusAction;
+use App\Enums\TaskStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Task\ChangeTaskStatusRequest;
 use App\Http\Requests\Task\IndexTaskRequest;
 use App\Http\Requests\Task\StoreTaskRequest;
 use App\Http\Requests\Task\UpdateTaskRequest;
@@ -53,6 +56,20 @@ class TaskController extends Controller
         $task->update($request->validated());
 
         return new TaskResource($task->load(['project', 'assignee'])->loadCount('comments'));
+    }
+
+    public function changeStatus(
+        ChangeTaskStatusRequest $request,
+        Task $task,
+        ChangeTaskStatusAction $action,
+    ): TaskResource {
+        $task = $action->execute(
+            $task,
+            TaskStatus::from($request->validated('status')),
+            $request->user(),
+        );
+
+        return new TaskResource($task->load(['project', 'assignee']));
     }
 
     public function destroy(Task $task): Response
