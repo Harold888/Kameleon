@@ -15,6 +15,7 @@ class Project extends Model
     use HasFactory;
 
     protected $fillable = ['name', 'description', 'status'];
+    protected $attributes = ['status' => ProjectStatus::Active->value];
 
     protected function casts(): array
     {
