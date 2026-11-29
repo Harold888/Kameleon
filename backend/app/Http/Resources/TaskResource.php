@@ -26,6 +26,10 @@ class TaskResource extends JsonResource
                 'value' => $this->priority->value,
                 'label' => $this->priority->label(),
             ],
+            'allowed_transitions' => array_map(
+                fn (TaskStatus $status): string => $status->value,
+                $this->status->allowedTransitions(),
+            ),
             'due_date' => $this->due_date?->toDateString(),
             'is_overdue' => $this->due_date !== null
                 && $this->due_date->isPast()
