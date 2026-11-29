@@ -24,6 +24,10 @@ class Task extends Model
         'priority',
         'due_date',
     ];
+    protected $attributes = [
+        'status' => TaskStatus::Pending->value,
+        'priority' => TaskPriority::Medium->value,
+    ];
 
     protected function casts(): array
     {

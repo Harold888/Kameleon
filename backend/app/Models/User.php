@@ -18,6 +18,7 @@ class User extends Authenticatable implements JWTSubject
     protected $fillable = ['name', 'email', 'password', 'avatar'];
 
     protected $hidden = ['password', 'remember_token'];
+    protected $attributes = ['role' => UserRole::Member->value];
 
     protected function casts(): array
     {
