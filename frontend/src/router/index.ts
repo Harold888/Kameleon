@@ -1,21 +1,59 @@
-import { createRouter, createWebHashHistory } from "vue-router";
-import DashboardView from "@/views/DashboardView.vue";
-import LoginView from "@/views/LoginView.vue";
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import type { UserRole } from '@/types/models'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    guestOnly?: boolean
+    roles?: UserRole[]
+  }
+}
+
+const LoginView = () => import('@/views/LoginView.vue')
+const DashboardView = () => import('@/views/DashboardView.vue')
 
 const router = createRouter({
-  history: createWebHashHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: "/dashboard",
-      name: "dashboard",
-      component: DashboardView,
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+      meta: { guestOnly: true },
     },
     {
-      path: "/",
-      name: "login",
-      component: LoginView,
+      path: '/',
+      name: 'dashboard',
+      component: DashboardView,
+      meta: { requiresAuth: true },
     },
   ],
-});
+})
 
-export default router;
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+
+  if (to.meta.requiresAuth && !auth.isAuthenticated) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  if (auth.isAuthenticated && auth.user === null) {
+    try {
+      await auth.fetchUser()
+    } catch {
+      auth.clear()
+      return { name: 'login' }
+    }
+  }
+
+  if (to.meta.guestOnly && auth.isAuthenticated) {
+    return { name: 'dashboard' }
+  }
+
+  if (to.meta.roles && auth.user && !to.meta.roles.includes(auth.user.role.value)) {
+    return { name: 'dashboard' }
+  }
+})
+
+export default router
