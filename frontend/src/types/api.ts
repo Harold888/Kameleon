@@ -1,4 +1,11 @@
-import type { Task, TaskStatus, User } from './models'
+import type { Task, TaskStatus, User, ProjectStatus } from './models'
+
+export interface ProjectFilters {
+  search?: string
+  status?: ProjectStatus
+  page?: number
+  per_page?: number
+}
 export interface Paginated<T> {
   data: T[]
   links: {
@@ -40,4 +47,10 @@ export interface DashboardStats {
   tasks_by_status: Array<{ value: TaskStatus; label: string; total: number }>
   overdue_count: number
   upcoming_tasks: Task[]
+}
+
+export interface ProjectPayload {
+  name: string
+  description: string | null
+  status: ProjectStatus
 }
