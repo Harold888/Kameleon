@@ -1,0 +1,37 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file: .env
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+
+  worker:
+    build:
+      context: ./backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3", "--max-time=3600"]
+    env_file: .env
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+
+  migrate:
+    build:
+      context: ./backend
+    command: ["php", "artisan", "migrate", "--force"]
+    env_file: .env
+    restart: "no"
+    networks:
+      - dokploy-network
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+
+networks:
+  dokploy-network:
+    external: true
