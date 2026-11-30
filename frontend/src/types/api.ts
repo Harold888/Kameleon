@@ -48,3 +48,9 @@ export interface DashboardStats {
   overdue_count: number
   upcoming_tasks: Task[]
 }
+
+export interface ProjectPayload {
+  name: string
+  description: string | null
+  status: ProjectStatus
+}

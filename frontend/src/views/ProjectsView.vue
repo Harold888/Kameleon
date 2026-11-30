@@ -11,8 +11,30 @@ import { projectsService } from '@/services/projectsService'
 import type { Project, ProjectStatus } from '@/types/models'
 import type { Column, SelectOption } from '@/types/ui'
 import { formatDueDate } from '@/utils/format'
+import { ref } from 'vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import ProjectFormModal from '@/components/projects/ProjectFormModal.vue'
+import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
+const auth = useAuthStore()
+const modalOpen = ref(false)
+const editing = ref<Project | null>(null)
+
+function openCreate(): void {
+  editing.value = null
+  modalOpen.value = true
+}
+
+function openEdit(project: Project): void {
+  editing.value = project
+  modalOpen.value = true
+}
+
+function onSaved(): void {
+  modalOpen.value = false
+  load()
+}
 
 const filters = reactive<{ search: string; status: ProjectStatus | ''; page: number }>({
   search: '',
@@ -34,6 +56,7 @@ const columns: Column<Project>[] = [
   { key: 'owner', label: 'Responsable', class: 'hidden md:table-cell' },
   { key: 'tasks_count', label: 'Tareas', class: 'text-right' },
   { key: 'created_at', label: 'Creado', class: 'hidden lg:table-cell' },
+  ...(auth.isAdmin ? [{ key: 'id' as const, label: '', class: 'text-right' }] : []),
 ]
 
 function load(): void {
@@ -64,6 +87,7 @@ onMounted(load)
         <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">Proyectos</h1>
         <p class="text-sm text-slate-500">Todos los proyectos del equipo.</p>
       </div>
+      <BaseButton v-if="auth.isAdmin" @click="openCreate">+ Nuevo proyecto</BaseButton>
     </header>
 
     <div class="grid gap-3 sm:grid-cols-[1fr_200px]">
@@ -75,24 +99,21 @@ onMounted(load)
       {{ error }}
     </div>
 
-    <DataTable
-      :rows="data?.data ?? []"
-      :columns="columns"
-      :loading="loading"
+    <DataTable :rows="data?.data ?? []" :columns="columns" :loading="loading"
       empty-text="No se encontraron proyectos con esos filtros."
-      @row-click="(project) => router.push({ name: 'projects' })"
-    >
+      @row-click="(project) => router.push({ name: 'projects' })">
+      <template #cell-id="{ row }">
+        <BaseButton variant="ghost" @click.stop="openEdit(row)">Editar</BaseButton>
+      </template>
       <template #cell-name="{ row }">
         <p class="font-medium text-slate-900 dark:text-white">{{ row.name }}</p>
         <p class="line-clamp-1 text-xs text-slate-500">{{ row.description ?? 'Sin descripción' }}</p>
       </template>
       <template #cell-status="{ row }">
-        <span
-          :class="[
-            'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium',
-            row.status.value === 'activo' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600',
-          ]"
-        >
+        <span :class="[
+          'inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium',
+          row.status.value === 'activo' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600',
+        ]">
           {{ row.status.label }}
         </span>
       </template>
@@ -101,5 +122,6 @@ onMounted(load)
     </DataTable>
 
     <BasePagination v-if="data" :meta="data.meta" @change="(page) => (filters.page = page)" />
+    <ProjectFormModal :open="modalOpen" :project="editing" @close="modalOpen = false" @saved="onSaved" />
   </div>
 </template>
