@@ -1,4 +1,4 @@
-import type { Task, TaskStatus, User, ProjectStatus } from './models'
+import type { Task, TaskStatus, User, ProjectStatus, TaskPriority } from './models'
 
 export interface ProjectFilters {
   search?: string
@@ -63,4 +63,13 @@ export interface TaskFilters {
   search?: string
   page?: number
   per_page?: number
+}
+
+export interface TaskPayload {
+  title: string
+  description: string | null
+  priority: TaskPriority
+  due_date: string | null
+  project_id?: number
+  assigned_to?: number | null
 }
