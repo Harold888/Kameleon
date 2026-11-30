@@ -1,4 +1,11 @@
-import type { Task, TaskStatus, User } from './models'
+import type { Task, TaskStatus, User, ProjectStatus } from './models'
+
+export interface ProjectFilters {
+  search?: string
+  status?: ProjectStatus
+  page?: number
+  per_page?: number
+}
 export interface Paginated<T> {
   data: T[]
   links: {
