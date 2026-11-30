@@ -8,3 +8,9 @@ export function parseLocalDate(value: string): Date {
 export function formatDueDate(value: string | null): string {
   return value === null ? 'Sin fecha' : dayMonth.format(parseLocalDate(value))
 }
+
+const dateTime = new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short' })
+
+export function formatDateTime(value: string): string {
+  return dateTime.format(new Date(value))
+}
