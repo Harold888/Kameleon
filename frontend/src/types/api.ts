@@ -1,3 +1,4 @@
+import type { Task, TaskStatus, User } from './models'
 export interface Paginated<T> {
   data: T[]
   links: {
@@ -35,4 +36,8 @@ export interface AuthResponse {
   user: User
 }
 
-import type { User } from './models'
+export interface DashboardStats {
+  tasks_by_status: Array<{ value: TaskStatus; label: string; total: number }>
+  overdue_count: number
+  upcoming_tasks: Task[]
+}

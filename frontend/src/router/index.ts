@@ -11,7 +11,9 @@ declare module 'vue-router' {
 }
 
 const LoginView = () => import('@/views/LoginView.vue')
+const AppLayout = () => import('@/layouts/AppLayout.vue')
 const DashboardView = () => import('@/views/DashboardView.vue')
+const ProjectsView = () => import('@/views/ProjectsView.vue')
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,10 +26,14 @@ const router = createRouter({
     },
     {
       path: '/',
-      name: 'dashboard',
-      component: DashboardView,
+      component: AppLayout,
       meta: { requiresAuth: true },
+      children: [
+        { path: '', name: 'dashboard', component: DashboardView },
+        { path: 'projects', name: 'projects', component: ProjectsView },
+      ],
     },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
 
