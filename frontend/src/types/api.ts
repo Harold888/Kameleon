@@ -54,3 +54,13 @@ export interface ProjectPayload {
   description: string | null
   status: ProjectStatus
 }
+
+export interface TaskFilters {
+  status?: TaskStatus
+  priority?: TaskPriority
+  project_id?: number
+  assigned_to?: number
+  search?: string
+  page?: number
+  per_page?: number
+}

@@ -101,7 +101,7 @@ onMounted(load)
 
     <DataTable :rows="data?.data ?? []" :columns="columns" :loading="loading"
       empty-text="No se encontraron proyectos con esos filtros."
-      @row-click="(project) => router.push({ name: 'projects' })">
+      @row-click="(project) => router.push({ name: 'project-detail', params: { id: project.id } })">
       <template #cell-id="{ row }">
         <BaseButton variant="ghost" @click.stop="openEdit(row)">Editar</BaseButton>
       </template>
